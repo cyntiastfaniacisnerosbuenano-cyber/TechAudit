@@ -8,6 +8,8 @@ import androidx.recyclerview.widget.RecyclerView
 
 import com.abudsystem.techaudit.model.AuditStatus
 import com.abudsystem.techaudit.model.AuditItem
+import com.abudsystem.techaudit.databinding.ItemAuditBinding
+
 
 // ESte modelo nos permite comunicar nuestro modelo con la vista
 class AuditAdapter (
@@ -16,4 +18,48 @@ class AuditAdapter (
 
 ): RecyclerView.Adapter<AuditAdapter.AuditViewHolder>() {
 
+    inner class AuditViewHolder(val binding: ItemAuditBinding) : RecyclerView.ViewHolder(binding.root)
+
+    //1, Crear el molde
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AuditViewHolder {
+        var binding = ItemAuditBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return AuditViewHolder(binding)
+
+    }
+
+    //2, Cuantos elementos tengo
+    override fun getItemCount(): Int {
+        return listaAuditoria.size
+    }
+
+
+    //3. Pintar los datos
+    override fun onBindViewHolder(holder: AuditViewHolder, position: Int) {
+
+        val item = listaAuditoria[position]
+
+        // asignar texto
+        holder.binding.tvNombreEquipo.text = item.nombre
+        holder.binding.tvUbicacion.text = item.ubicacion
+        holder.binding.tvEstadoLabel.text = item.estado.name
+        // asignar color
+
+        val colorEstado = when (item.estado) {
+            AuditStatus.PENDIENTE -> Color.parseColor("#9e9e9e")
+            AuditStatus.OPERATIVO -> Color.parseColor("#4CAF50")
+            AuditStatus.DANIADO -> Color.parseColor("#f44336")
+            AuditStatus.NO_ENCONTRADO -> Color.parseColor("#fff")
+
+
+        }
+
+        // pintar la barra lateral y el texto
+        holder.binding.viewStatusColor.setBackgroundColor(colorEstado)
+        holder.binding.tvEstadoLabel.setTextColor(colorEstado)
+
+        // Cpmonfigurar el click de cada tarjeta
+        holder.itemView.setOnClickListener {
+            onItemSelected(item)
+        }
+    }
 }
