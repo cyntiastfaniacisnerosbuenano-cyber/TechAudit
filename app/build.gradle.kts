@@ -5,6 +5,10 @@ plugins {
 
     // Kotlin Parcelize support for easier object serialization
     id("kotlin-parcelize")
+
+    //id("com.google.devtools.ksp")
+    id("org.google.devtools.ksp")
+
 }
 
 android {
@@ -56,8 +60,17 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
+
+
     implementation("androidx.recyclerview:recyclerview:1.3.2") // es una componente de avanzado para mostrar grandes conjuntos de datos que se pueden desplegaren una direccion especifico
     implementation("androidx.cardview:cardview:1.0.0") // es ek maquillaje para los componentes modernosy oprofesionales
     implementation("com.github.bumptech.glide:glide:4.16.0") // libreria de recursos visuales
+
+
+    // ROOM DATABASE
+    val roomVersion = "2.6.1"
+    implementation("androidx.room:room-runtime:$roomVersion")
+    implementation("androidx.room:room-ktx:$roomVersion") // Para Corutinas
+    ksp("androidx.room:room-compiler:$roomVersion")      // El procesador
 
 }
