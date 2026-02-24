@@ -67,7 +67,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupRecyclerView(lista: List<AuditItem>){
+    private fun setupRecyclerView(lista: MutableList<AuditItem>){
         // inicializar el adapter
         val adapter = AuditAdapter(lista) { itemSeleccionado ->
             // este lamda se ejecuta cuando se hace clicka la tarjeta
