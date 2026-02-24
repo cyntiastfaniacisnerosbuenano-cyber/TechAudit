@@ -31,7 +31,12 @@ import com.abudsystem.techaudit.model.AuditItem
         suspend fun update(item: AuditItem)
 
         //Borrar todo (util para pruebas)
-        @Query("DELETE FROM equipos")
-        suspend fun deleteAll()
+        //@Query("DELETE FROM equipos")
+
+        @Delete
+        suspend fun delete(item: AuditItem)
+
+        //@Query("DELETE FROM equipos")
+        //suspend fun deleteAll()
 
     }

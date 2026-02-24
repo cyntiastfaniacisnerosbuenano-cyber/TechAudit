@@ -1,19 +1,26 @@
 package com.abudsystem.techaudit
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.ItemTouchHelper
 import com.abudsystem.techaudit.adapter.AuditAdapter
 import com.abudsystem.techaudit.model.AuditStatus
 import com.abudsystem.techaudit.model.AuditItem
 import com.abudsystem.techaudit.databinding.ActivityMainBinding
 import java.util.UUID
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.abudsystem.techaudit.DetailActivity
 import com.abudsystem.techaudit.data.AuditDatabase
+import kotlinx.coroutines.launch
+import java.util.Date
+import kotlin.text.insert
 
 
 class MainActivity : AppCompatActivity() {
@@ -51,8 +58,12 @@ class MainActivity : AppCompatActivity() {
 
         cargarDatosDeBaseDeDatos()
 
+        configurarDeslizarParaBorrar()
+
         binding.fabAgregar.setOnClickListener {
-            insertarRegistro()
+            //insertarRegistro()
+            val intent = Intent(this, AddEditActivity::class.java)
+            startActivity(intent)
         }
 
 
@@ -67,9 +78,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupRecyclerView(lista: List<AuditItem>){
+    private fun setupRecyclerView(){
         // inicializar el adapter
-        val adapter = AuditAdapter(lista) { itemSeleccionado ->
+        val adapter = AuditAdapter( mutableListOf() ) { itemSeleccionado ->
             // este lamda se ejecuta cuando se hace clicka la tarjeta
 
             //Toast.makeText(this, "seleccionaste ${itemSeleccionado.nombre}", Toast.LENGTH_SHORT)
@@ -79,7 +90,9 @@ class MainActivity : AppCompatActivity() {
 
             //aqui debere navegar la pantalla de detalle
 
-            val intent = android.content.Intent(this, DetailActivity::class.java)
+            //val intent = android.content.Intent(this, DetailActivity::class.java)
+
+            val intent = android.content.Intent(this, AddEditActivity::class.java)
 
             intent.putExtra("EXTRA_ITEM", itemSeleccionado)
 
@@ -90,12 +103,85 @@ class MainActivity : AppCompatActivity() {
 
         binding.rvAuditoria.layoutManager = LinearLayoutManager(this)
 
+    }
+
+    private fun cargarDatosDeBaseDeDatos(){
+        lifecycleScope.launch {
+            val datos = database.auditDao().getAllItems()
+
+            if (datos.isEmpty()){
+                Toast.makeText(this@MainActivity, "Base de datos vacia", Toast.LENGTH_SHORT).show()
+            }else{
+                adapter.actualizarLista(datos)
+            }
+        }
 
 
+    }
 
+    private fun insertarRegistro(){
+
+
+        val nuevoItem = AuditItem(
+            id = UUID.randomUUID().toString(),
+            nombre = "nuevo equipo #${(0 .. 100).random()}",
+            ubicacion = "Recepcion",
+            fechaRegistro = Date().toString(),
+            estado = AuditStatus.PENDIENTE,
+            notas = "una nota",
+        )
+
+        lifecycleScope.launch {
+            //database.auditDao().insert(nuevoItem)
+            database.auditDao().insert(nuevoItem)
+            Toast.makeText(this@MainActivity, "Registro insertado", Toast.LENGTH_SHORT).show()
+            cargarDatosDeBaseDeDatos()
+
+        }
 
 
     }
 
 
+    override fun onResume() {
+        super.onResume()
+        cargarDatosDeBaseDeDatos()
+    }
+
+    private fun configurarDeslizarParaBorrar() {
+        val swipeHandler = object : ItemTouchHelper.SimpleCallback(
+            0, // No nos importa mover arriba/abajo
+            ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT // Permitir deslizar a izq y der
+        ) {
+            override fun onMove(r: RecyclerView, v: RecyclerView.ViewHolder, t: RecyclerView.ViewHolder): Boolean = false
+
+            // Este método se dispara cuando el usuario suelta el dedo tras deslizar
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val posicion = viewHolder.adapterPosition
+                val itemABorrar = adapter.listaAuditoria[posicion]
+
+                lifecycleScope.launch {
+                    // 1. Borrar de la Base de Datos
+                    database.auditDao().delete(itemABorrar)
+
+                    // 2. Borrar de la pantalla (Animación fluida)
+                    adapter.listaAuditoria.removeAt(posicion)
+                    adapter.notifyItemRemoved(posicion)
+
+                    Toast.makeText(this@MainActivity, "Equipo Eliminado", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        // Conectamos este comportamiento a nuestra lista
+        val itemTouchHelper = ItemTouchHelper(swipeHandler)
+        itemTouchHelper.attachToRecyclerView(binding.rvAuditoria)
+    }
+
+
+
+
 }
+
+
+

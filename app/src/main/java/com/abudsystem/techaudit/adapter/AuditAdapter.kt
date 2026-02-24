@@ -14,7 +14,7 @@ import com.abudsystem.techaudit.databinding.ItemAuditBinding
 
 // ESte modelo nos permite comunicar nuestro modelo con la vista
 class AuditAdapter (
-    private val listaAuditoria: MutableList<AuditItem>,
+    val listaAuditoria: MutableList<AuditItem>,
     private val onItemSelected: (AuditItem) -> Unit
 
 ): RecyclerView.Adapter<AuditAdapter.AuditViewHolder>() {
