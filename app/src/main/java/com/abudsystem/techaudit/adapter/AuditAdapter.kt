@@ -11,6 +11,7 @@ import com.abudsystem.techaudit.model.AuditItem
 import com.abudsystem.techaudit.databinding.ItemAuditBinding
 
 
+
 // ESte modelo nos permite comunicar nuestro modelo con la vista
 class AuditAdapter (
     private val listaAuditoria: List<AuditItem>,

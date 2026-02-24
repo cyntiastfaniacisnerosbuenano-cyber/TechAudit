@@ -4,6 +4,9 @@ import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import java.util.Date
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
 enum class AuditStatus {
     PENDIENTE,
     OPERATIVO,
@@ -11,10 +14,15 @@ enum class AuditStatus {
     NO_ENCONTRADO
 }
 
-@Parcelize
+@Entity(tableName = "equipos")
 
+@Parcelize
 data class AuditItem (
+
+    @PrimaryKey
     val id: String,
+
+    //val id: String,
     val nombre: String,
     val ubicacion: String,
     val fechaRegistro: String,
