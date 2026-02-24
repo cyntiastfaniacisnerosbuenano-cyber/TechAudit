@@ -13,13 +13,17 @@ import com.abudsystem.techaudit.databinding.ActivityMainBinding
 import java.util.UUID
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.abudsystem.techaudit.DetailActivity
-
-
+import com.abudsystem.techaudit.data.AuditDatabase
 
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+
+    private lateinit var adapter: AuditAdapter
+
+    private lateinit var database: AuditDatabase
+
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,7 +32,7 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val datosMock = listOf(
+        /*val datosMock = listOf(
             AuditItem(UUID.randomUUID().toString(), "laptop1","estante1","12-12-2026", AuditStatus.PENDIENTE,"unanota",),
             AuditItem(UUID.randomUUID().toString(), "laptop2","estante1","12-12-2026",
             AuditStatus.PENDIENTE,"unanota",),
@@ -36,9 +40,23 @@ class MainActivity : AppCompatActivity() {
             AuditStatus.PENDIENTE,"unanota",),
             AuditItem(UUID.randomUUID().toString(), "laptop4","estante1","12-12-2026",
             AuditStatus.PENDIENTE,"unanota",)
-        )
+        )*/
 
-        setupRecyclerView(datosMock)
+        database = (application as TechAuditApp).database
+
+
+
+        //setupRecyclerView(datosMock)
+        setupRecyclerView()
+
+        cargarDatosDeBaseDeDatos()
+
+        binding.fabAgregar.setOnClickListener {
+            insertarRegistro()
+        }
+
+
+
 
         enableEdgeToEdge()
         //setContentView(R.layout.activity_main)
