@@ -6,8 +6,8 @@ plugins {
     // Kotlin Parcelize support for easier object serialization
     id("kotlin-parcelize")
 
-    //id("com.google.devtools.ksp")
-    id("org.google.devtools.ksp")
+    // KSP plugin
+    alias(libs.plugins.google.ksp)
 
 }
 
