@@ -47,7 +47,7 @@ class AddEditActivity : AppCompatActivity() {
         }
 
             enableEdgeToEdge()
-        setContentView(R.layout.activity_add_edit)
+        //setContentView(R.layout.activity_add_edit)
         ViewCompat.setOnApplyWindowInsetsListener( binding.root) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -118,6 +118,7 @@ class AddEditActivity : AppCompatActivity() {
 
 */
 
+    /*
     private fun guardarOActualizar(){
         val nombre = binding.etNombre.text.toString()
         val ubicacion = binding.etUbicacion.text.toString()
@@ -164,9 +165,50 @@ class AddEditActivity : AppCompatActivity() {
             finish()
         }
 
-}
 
 
+     */
 
+    private fun guardarOActualizar() {
+        val nombre = binding.etNombre.text.toString().trim()
+        val ubicacion = binding.etUbicacion.text.toString().trim()
+        val notas = binding.etNotas.text.toString().trim()
+
+        if (nombre.isBlank() || ubicacion.isBlank()) {
+            Toast.makeText(this, "Nombre y Ubicación son obligatorios", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val estadoSeleccionado = binding.spEstado.selectedItem as AuditStatus
+        val database = (application as TechAuditApp).database
+
+        lifecycleScope.launch {
+            if (itemEditar == null) {
+                // CASO 1: CREAR NUEVO (itemEditar es nulo)
+                val nuevoItem = AuditItem(
+                    id = UUID.randomUUID().toString(),
+                    nombre = nombre,
+                    ubicacion = ubicacion,
+                    fechaRegistro = Date().toString(),
+                    estado = estadoSeleccionado, // Usamos el del spinner
+                    notas = notas
+                )
+                database.auditDao().insert(nuevoItem)
+                Toast.makeText(this@AddEditActivity, "Equipo guardado", Toast.LENGTH_SHORT).show()
+            } else {
+                // CASO 2: ACTUALIZAR (itemEditar NO es nulo)
+                // Usamos .copy() sobre el objeto que ya tenemos
+                val itemActualizado = itemEditar!!.copy(
+                    nombre = nombre,
+                    ubicacion = ubicacion,
+                    estado = estadoSeleccionado,
+                    notas = notas
+                )
+                database.auditDao().update(itemActualizado)
+                Toast.makeText(this@AddEditActivity, "Equipo actualizado", Toast.LENGTH_SHORT).show()
+            }
+            finish() // Volver a la lista
+        }
+    }
 
 }

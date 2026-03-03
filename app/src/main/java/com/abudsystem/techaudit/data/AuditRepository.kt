@@ -3,7 +3,7 @@ import com.abudsystem.techaudit.model.AuditItem
 import kotlinx.coroutines.flow.Flow;
 
 class AuditRepository (private val auditDao: AuditDao){
-    public class AuditRepository (private val auditDao: AuditDao){
+
         val allItems: Flow<List<AuditItem>> = auditDao.getAllItems();
 
         suspend fun insert(item: AuditItem) {
@@ -15,5 +15,4 @@ class AuditRepository (private val auditDao: AuditDao){
         suspend fun delete(item: AuditItem) {
             auditDao.delete(item);
         }
-    }
 }

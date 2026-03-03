@@ -93,7 +93,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupRecyclerView(){
         // inicializar el adapter
-        val adapter = AuditAdapter( mutableListOf() ) { itemSeleccionado ->
+        adapter = AuditAdapter( mutableListOf() ) { itemSeleccionado ->
             // este lamda se ejecuta cuando se hace clicka la tarjeta
 
             //Toast.makeText(this, "seleccionaste ${itemSeleccionado.nombre}", Toast.LENGTH_SHORT)

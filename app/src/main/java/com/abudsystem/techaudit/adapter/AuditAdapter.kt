@@ -16,7 +16,6 @@ import com.abudsystem.techaudit.databinding.ItemAuditBinding
 class AuditAdapter (
     val listaAuditoria: MutableList<AuditItem>,
     private val onItemSelected: (AuditItem) -> Unit
-
 ): RecyclerView.Adapter<AuditAdapter.AuditViewHolder>() {
 
     inner class AuditViewHolder(val binding: ItemAuditBinding) : RecyclerView.ViewHolder(binding.root)
@@ -55,7 +54,7 @@ class AuditAdapter (
             AuditStatus.PENDIENTE -> Color.parseColor("#9e9e9e")
             AuditStatus.OPERATIVO -> Color.parseColor("#4CAF50")
             AuditStatus.DANIADO -> Color.parseColor("#f44336")
-            AuditStatus.NO_ENCONTRADO -> Color.parseColor("#fff")
+            AuditStatus.NO_ENCONTRADO -> Color.parseColor("#000000")
 
 
         }
