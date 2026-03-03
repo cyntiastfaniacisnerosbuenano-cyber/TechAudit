@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -18,6 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.abudsystem.techaudit.DetailActivity
 import com.abudsystem.techaudit.data.AuditDatabase
+import com.abudsystem.techaudit.ui.AuditViewModel
 import kotlinx.coroutines.launch
 import java.util.Date
 import kotlin.text.insert
@@ -29,8 +31,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var adapter: AuditAdapter
 
-    private lateinit var database: AuditDatabase
+    //private lateinit var database: AuditDatabase
 
+    private val viewModel: AuditViewModel by viewModels ()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,6 +41,9 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        setupRecyclerView()
+        configurarDeslizarParaBorrar()
+
 
         /*val datosMock = listOf(
             AuditItem(UUID.randomUUID().toString(), "laptop1","estante1","12-12-2026", AuditStatus.PENDIENTE,"unanota",),
@@ -49,16 +55,23 @@ class MainActivity : AppCompatActivity() {
             AuditStatus.PENDIENTE,"unanota",)
         )*/
 
-        database = (application as TechAuditApp).database
+        //database = (application as TechAuditApp).database
+
+
+
+        viewModel.allItems.observe(this) { listaActualizada ->
+            adapter.actualizarLista(listaActualizada)
+        }
+
 
 
 
         //setupRecyclerView(datosMock)
-        setupRecyclerView()
 
-        cargarDatosDeBaseDeDatos()
 
-        configurarDeslizarParaBorrar()
+        //cargarDatosDeBaseDeDatos()
+
+
 
         binding.fabAgregar.setOnClickListener {
             //insertarRegistro()
@@ -105,6 +118,7 @@ class MainActivity : AppCompatActivity() {
 
     }
 
+    /*
     private fun cargarDatosDeBaseDeDatos(){
         lifecycleScope.launch {
             val datos = database.auditDao().getAllItems()
@@ -119,6 +133,9 @@ class MainActivity : AppCompatActivity() {
 
     }
 
+
+     */
+    /*
     private fun insertarRegistro(){
 
 
@@ -142,10 +159,12 @@ class MainActivity : AppCompatActivity() {
 
     }
 
+     */
+
 
     override fun onResume() {
         super.onResume()
-        cargarDatosDeBaseDeDatos()
+        //cargarDatosDeBaseDeDatos()
     }
 
     private fun configurarDeslizarParaBorrar() {
@@ -160,6 +179,7 @@ class MainActivity : AppCompatActivity() {
                 val posicion = viewHolder.adapterPosition
                 val itemABorrar = adapter.listaAuditoria[posicion]
 
+                /*
                 lifecycleScope.launch {
                     // 1. Borrar de la Base de Datos
                     database.auditDao().delete(itemABorrar)
@@ -167,9 +187,11 @@ class MainActivity : AppCompatActivity() {
                     // 2. Borrar de la pantalla (Animación fluida)
                     adapter.listaAuditoria.removeAt(posicion)
                     adapter.notifyItemRemoved(posicion)
+                     }
+ */
 
+                viewModel.delete(itemABorrar)
                     Toast.makeText(this@MainActivity, "Equipo Eliminado", Toast.LENGTH_SHORT).show()
-                }
             }
         }
 
@@ -177,10 +199,6 @@ class MainActivity : AppCompatActivity() {
         val itemTouchHelper = ItemTouchHelper(swipeHandler)
         itemTouchHelper.attachToRecyclerView(binding.rvAuditoria)
     }
-
-
-
-
 }
 
 

@@ -8,15 +8,17 @@ import androidx.room.Query
 import androidx.room.Update
 
 import com.abudsystem.techaudit.model.AuditItem
+import kotlinx.coroutines.flow.Flow
 
 
-    @Dao
+@Dao
     interface AuditDao {
 
         //Traer todos los equipos ordenados por fecha
 
         @Query("SELECT * FROM equipos ORDER BY fechaRegistro DESC")
-        suspend fun getAllItems() : List<AuditItem>
+        //suspend fun getAllItems() : List<AuditItem>
+        fun getAllItems() : Flow<List<AuditItem>>
 
         //Buscar uno solo por ID
         @Query("SELECT * FROM equipos WHERE id = :id")
