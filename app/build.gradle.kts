@@ -85,6 +85,7 @@ dependencies {
     //usan converter para transformar JSON a DataClases automaticamente
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
 
-    //
+    //// logs de las peticiones (para ver errores)
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 
 }
